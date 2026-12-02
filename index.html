@@ -7,310 +7,195 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: warm, confident, architect's precision — Goldfinger Kataria Urban Developments asking its homeowners.
-   IDEA: the client fills in their own parking allotment drawing.
-   PICTURE: a live top-down parking plan; answers park cars, wire a charger, stamp the sheet. NAYO reacts.
-   COLOUR+TYPE: white, charcoal #414042, reds #d4157f / #6d3a9c; Montserrat (Gotham fallback).
-   LAYOUT: plan sticky left, form one calm column right; stacks plan-then-form under 860px. */
-:root{color-scheme:light;--bg:#fff;--ink:#231f20;--ch:#414042;--chd:#333133;--sl:#58595b;--gm:#808285;--ln:#e6e7e8;--red:#d4157f;--rd:#6d3a9c;--grad:linear-gradient(90deg,#d4157f,#5b6fc4);--paper:#f7f6f4}
+:root{--ink:#1d1d1f;--sub:#5f5f66;--line:#e7e6ea;--soft:#f7f6f9;--mg:#d4157f;--pu:#7b4bb0;--bl:#2a9fd6;--grad:linear-gradient(100deg,#e6007e,#8e52b0 55%,#27aae1);--err:#b3261e}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,"Gotham",system-ui,sans-serif;overflow-x:clip}
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(5vw,16px);border-bottom:4px solid;border-image:linear-gradient(90deg,#e6007e,#8e52b0,#27aae1) 1}
-.logo{height:clamp(84px,9vw,110px);width:auto;display:block}
-header>span{font-size:13px;color:var(--sl);text-align:right}
-.wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,56px) max(5vw,16px) 64px}
-.stage{position:sticky;top:20px;align-self:start}
-h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:800;margin:0 0 12px;text-wrap:balance;color:var(--chd)}
-.lede{margin:0 0 22px;color:var(--sl);max-width:60ch}
-.sheet{position:relative;background:var(--paper);border:2px solid var(--ch);padding:14px 14px 0}
-.sheet svg{display:block;width:100%;height:auto}
-.tb{display:flex;justify-content:space-between;gap:10px;border-top:2px solid var(--ch);margin:10px -14px 0;padding:8px 14px;font-size:13px;color:var(--sl)}
-.tb b{color:var(--ch);font-weight:700}
-.nayo{position:absolute;right:-18px;bottom:-88px;z-index:2;width:clamp(110px,15vw,170px);pointer-events:none;transition:transform .35s}
-.nayo img{width:100%;display:block}
-.nayo.pop{animation:pop .5s}
-@keyframes pop{0%{transform:translateY(0)}40%{transform:translateY(-14px)}100%{transform:translateY(0)}}
-.say{position:relative;margin:16px clamp(118px,15vw,176px) 0 0;background:#fff;border:2px solid var(--ch);padding:10px 14px;font-size:15px;font-weight:600;line-height:1.3;min-height:46px}
-.say:after{content:"";position:absolute;right:-9px;top:14px;width:14px;height:14px;background:#fff;border-right:2px solid var(--ch);border-top:2px solid var(--ch);transform:rotate(45deg)}
-.stamp{position:absolute;right:5%;top:9%;width:140px;height:140px;border:4px solid var(--red);border-radius:50%;color:var(--red);display:grid;place-items:center;text-align:center;font-weight:800;font-size:15px;line-height:1.15;transform:rotate(-14deg) scale(2.4);opacity:0;transition:transform .35s cubic-bezier(.2,1.6,.4,1),opacity .2s;background:rgba(255,255,255,.55)}
-.stamp:before{content:"";position:absolute;inset:6px;border:2px dashed var(--red);border-radius:50%}
-.stamp.on{opacity:.92;transform:rotate(-14deg) scale(1)}
-.car{transition:transform .6s cubic-bezier(.3,1.2,.4,1),opacity .3s}
-.car.out{transform:translateY(190px);opacity:0}
-.ev{transition:opacity .3s}
-.ev.off{opacity:0}
-.cable{stroke-dasharray:160;stroke-dashoffset:160;transition:stroke-dashoffset .8s .2s}
-.ev.on .cable{stroke-dashoffset:0}
-.bolt{animation:pulse 1.4s infinite}
-@keyframes pulse{50%{opacity:.35}}
-form{display:grid;gap:26px}
-fieldset{border:0;margin:0;padding:0}
-.q{display:flex;align-items:baseline;gap:12px;margin:0 0 12px;font-size:21px;font-weight:700;color:var(--chd);line-height:1.25}
-.q i{font-style:normal;flex:none;width:34px;height:34px;display:grid;place-items:center;background:var(--grad);color:#fff;font-size:15px;transform:translateY(4px)}
-.hint{margin:-6px 0 12px 46px;font-size:14px;color:var(--sl)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-label.f{display:grid;gap:5px;font-size:14px;font-weight:600;color:var(--ch)}
-input[type=text],input[type=tel],textarea{font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--ln);border-bottom-color:var(--ch);background:#fff;color:var(--ink);min-height:48px;width:100%;border-radius:0}
-textarea{min-height:84px;resize:vertical}
-input:focus,textarea:focus{outline:none;border-color:var(--red)}
-.bad{border-color:var(--red)!important;background:#fdf2f8!important}
-.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.opt{position:relative}
-.opt input{position:absolute;opacity:0;inset:0}
-.opt span{display:grid;gap:4px;min-height:96px;align-content:center;padding:12px;border:2px solid var(--ln);background:#fff;cursor:pointer;font-weight:700;font-size:15px;color:var(--ch);transition:border-color .15s,background .15s,transform .15s;line-height:1.2}
-.opt small{font-weight:500;font-size:13px;color:var(--sl)}
-.opt svg{width:30px;height:30px}
-.opt input:checked+span{border-color:var(--red);background:#fdf2f8;transform:translateY(-2px);box-shadow:0 6px 0 -2px var(--rd)}
-.opt input:focus-visible+span{outline:3px solid var(--rd);outline-offset:2px}
-.err{color:var(--red);font-size:14px;font-weight:600;min-height:20px;margin:0}
-.send{display:flex;align-items:center;justify-content:center;gap:12px;min-height:58px;padding:0 22px;background:var(--grad);color:#fff;font-weight:800;font-size:17px;text-decoration:none;border:0;box-shadow:inset 0 -5px 0 var(--rd);cursor:pointer}
-.send[aria-disabled=true]{background:var(--gm);box-shadow:inset 0 -5px 0 var(--sl)}
-.send:focus-visible{outline:3px solid var(--ch);outline-offset:3px}
-.send.wa{background:#fff;color:var(--chd);border:2px solid var(--chd);box-shadow:none}.send.wa svg{fill:#25d366}.send:disabled,.send[aria-busy=true]{opacity:.7}.ok{margin:0;font-weight:700;color:var(--chd);font-size:15px}
-.alt a{color:var(--chd);font-weight:700}footer a{color:inherit}
-.alt{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:14px;color:var(--sl)}
-.alt button{font:inherit;font-weight:700;color:var(--ch);background:none;border:0;border-bottom:2px solid var(--red);padding:6px 0;cursor:pointer;min-height:44px}
-footer{border-top:2px solid var(--ch);padding:18px max(5vw,16px);font-size:13px;color:var(--sl);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
-
-#c3{transform-box:fill-box;transform-origin:50% 50%}
-#c3.out{opacity:0;transform:none;transition:opacity .25s}
-#c3.in{animation:park 2.1s cubic-bezier(.45,0,.2,1) both}
-@keyframes park{0%{transform:translate(330px,145px) rotate(-90deg);opacity:0}8%{opacity:1}50%{transform:translate(0,145px) rotate(-90deg)}66%{transform:translate(0,128px) rotate(0)}100%{transform:translate(0,0) rotate(0)}}
-#glow{opacity:0;transition:opacity .3s}#glow.on{opacity:1;animation:dash 1s linear infinite}
-@keyframes dash{to{stroke-dashoffset:-28}}
-.road{position:sticky;top:0;z-index:3;background:#fff;padding:10px 0 12px;border-bottom:2px solid var(--ln)}
-.lane{position:relative;height:34px;background:#3a393b;border-radius:3px;margin:0 30px}
-.lane:before{content:"";position:absolute;left:8px;right:8px;top:16px;border-top:2px dashed #fff;opacity:.5}
-.rc{position:absolute;top:5px;left:0;width:44px;height:24px;transform:translateX(-50%);transition:left .6s cubic-bezier(.3,1.3,.5,1)}
-.ends{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--sl);margin-top:6px}
-.ends b{color:var(--red)}
-.ticket{position:relative;display:none;background:#fff;border:2px solid var(--chd);padding:18px 20px 16px;margin-top:6px;transform-origin:top;-webkit-mask:radial-gradient(circle 9px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
-.ticket.on{display:block;animation:print .7s cubic-bezier(.2,.9,.3,1)}
-@keyframes print{from{clip-path:inset(0 0 100% 0);transform:translateY(-14px)}to{clip-path:inset(0);transform:none}}
-.ticket h3{margin:0 0 2px;font-size:13px;font-weight:700;color:var(--sl)}
-.ticket .no{font-size:28px;font-weight:800;color:var(--chd);line-height:1.1}
-.ticket .no em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.ticket dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:14px 0;padding:12px 0;border-block:2px dashed var(--ln);font-size:15px}
-.ticket dt{color:var(--sl)}.ticket dd{margin:0;font-weight:700;color:var(--chd)}
-.ticket svg{display:block;width:100%;height:44px}
-#plaque{transform-box:fill-box;transform-origin:center}#plaque.flip{animation:flip .5s}
-@keyframes flip{50%{transform:scaleY(0)}}
-.ticket.sent{animation:tear .6s both}.ticket.sent:after{content:"Received";position:absolute;right:14px;top:18px;transform:rotate(-10deg);border:3px solid var(--red);color:var(--red);font-weight:800;font-size:14px;padding:4px 10px}
-@keyframes tear{30%{transform:rotate(-2deg) translateY(4px)}100%{transform:rotate(0)}}
-@media(max-width:860px){.wrap{grid-template-columns:1fr}.stage{position:relative;top:0}.nayo{right:-6px}}
-@media(max-width:520px){.row{grid-template-columns:1fr}.opts,.opts.two{grid-template-columns:1fr}.opt span{min-height:60px;grid-template-columns:30px 1fr;align-items:center;column-gap:12px}.opt small{grid-column:2}.opt svg{grid-row:span 2}.say{font-size:14px}header>span{display:none}.stamp{width:118px;height:118px;font-size:12px}}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.top{display:flex;justify-content:center;padding:22px 16px 18px;border-bottom:4px solid;border-image:var(--grad) 1}
+.top img{height:clamp(78px,16vw,104px);width:auto;display:block}
+.wrap{max-width:640px;margin:0 auto;padding:clamp(26px,6vw,44px) 18px 56px}
+.hero h1{margin:0 0 12px;font-size:clamp(30px,7vw,42px);line-height:1.08;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;color:var(--sub);font-size:17px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.facts li{font-size:13px;font-weight:600;padding:7px 12px;border-radius:20px;background:var(--soft);color:var(--ink)}
+form{display:grid;gap:22px;margin-top:30px}
+.block{border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4.5vw,26px);background:#fff;box-shadow:0 18px 40px -32px #3a1a4a55}
+.block legend,.qh{display:flex;align-items:center;gap:12px;margin:0 0 4px;padding:0;font-size:20px;font-weight:700;line-height:1.25}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+fieldset.block{padding:clamp(18px,4.5vw,26px)}
+.block>legend{float:left;width:100%;margin-bottom:10px}
+.block>legend+*{clear:both}
+.n{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800;color:#fff;background:var(--grad)}
+.hint{margin:4px 0 16px 44px;color:var(--sub);font-size:14px}
+.fields{display:grid;gap:14px;margin-top:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label.f{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--sub)}
+input[type=text],input[type=tel],textarea{font:500 16px Montserrat,sans-serif;color:var(--ink);background:var(--soft);border:1.5px solid transparent;border-radius:12px;padding:13px 14px;min-height:50px;width:100%;transition:border-color .2s,background .2s}
+textarea{min-height:86px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--pu);background:#fff}
+.bad{border-color:var(--err)!important;background:#fdf3f2!important}
+.cards{display:grid;gap:12px}
+.cards.c2{grid-template-columns:1fr 1fr}
+.cards.c3{grid-template-columns:repeat(3,1fr)}
+.opt{position:relative;display:block}
+.opt input{position:absolute;opacity:0;inset:0;margin:0}
+.opt .box{position:relative;display:grid;justify-items:center;align-content:start;gap:8px;text-align:center;height:100%;padding:20px 12px 16px;border:1.5px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
+.opt svg{width:84px;height:84px}
+.opt b{font-size:16px;line-height:1.2}
+.opt small{font-size:13px;color:var(--sub);line-height:1.35}
+.opt .tick{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;background:#fff;transition:all .2s}
+.opt .tick svg{width:14px;height:14px;opacity:0}
+.opt:hover .box{border-color:#cfcbd6}
+.opt input:checked+.box{border-color:transparent;box-shadow:0 0 0 2px var(--mg),0 16px 30px -18px #d4157f88;transform:translateY(-2px);background:linear-gradient(#fff,#fff) padding-box}
+.opt input:checked+.box .tick{background:var(--grad);border-color:transparent}
+.opt input:checked+.box .tick svg{opacity:1}
+.opt input:focus-visible+.box{outline:3px solid var(--bl);outline-offset:3px}
+.opt .art{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.opt input:checked+.box .art{transform:scale(1.06)}
+.chg{display:inline-block;margin-top:2px;font-size:11px;font-weight:700;color:var(--pu);background:#f2ecf8;border-radius:10px;padding:3px 9px}
+.err{color:var(--err);font-size:14px;font-weight:600;margin:0;min-height:1px}
+.send{width:100%;font:700 17px Montserrat,sans-serif;color:#fff;border:0;border-radius:16px;min-height:58px;background:var(--grad);cursor:pointer;box-shadow:0 18px 30px -18px #8e52b0;transition:transform .15s,opacity .2s}
+.send:active{transform:scale(.99)}
+.send[aria-busy=true]{opacity:.7}
+.help{text-align:center;color:var(--sub);font-size:14px;margin:0}
+.help a{color:var(--ink);font-weight:700}
+.thanks{display:none;text-align:center;margin-top:30px}
+.thanks.on{display:block;animation:up .6s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+.thanks .nayo{width:150px;margin:0 auto -6px;display:block}
+.thanks h2{margin:0 0 8px;font-size:clamp(28px,6vw,36px);font-weight:800;line-height:1.1}
+.thanks p{color:var(--sub);margin:0 auto 20px;max-width:46ch}
+.slip{text-align:left;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 18px 40px -30px #3a1a4a66}
+.slip .hd{background:var(--grad);color:#fff;padding:14px 20px;font-weight:700;font-size:14px}
+.slip dl{margin:0;padding:8px 20px 16px;display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:15px}
+.slip dt{color:var(--sub)}.slip dd{margin:0;font-weight:700}
+.again{margin-top:18px;font:600 15px Montserrat,sans-serif;color:var(--sub);background:none;border:0;border-bottom:1.5px solid var(--line);padding:6px 0;cursor:pointer;min-height:44px}
+footer{text-align:center;padding:22px 16px 34px;color:var(--sub);font-size:13px;border-top:1px solid var(--line)}
+footer a{color:inherit}
+@media(max-width:560px){.two{grid-template-columns:1fr}.cards.c3{grid-template-columns:1fr}.cards.c3 .box{grid-template-columns:60px 1fr;justify-items:start;text-align:left;align-items:center;column-gap:14px;row-gap:2px;padding:12px 46px 12px 12px}.cards.c3 .art{width:60px;height:60px;grid-row:1/span 2;grid-column:1}.cards.c3 b{grid-column:2;align-self:end}.cards.c3 small{grid-column:2;align-self:start}.cards.c3 .tick{top:50%;transform:translateY(-50%)}.hint{margin-left:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <img class="logo" src="img/gk-logo.png" alt="Goldfinger Kataria Urban Developments — The Now. The Next">
-  <span>Homeowner request · Parking &amp; EV charging</span>
-</header>
+<header class="top"><img src="img/gk-logo.png" alt="Goldfinger Kataria Urban Developments — The Now. The Next"></header>
 
 <main class="wrap">
-  <section class="stage" aria-label="Your parking plan">
-    <h1>Draw your own parking plan.</h1>
-    <p class="lede">Two quick choices for your home: an extra car park, and an EV charging point at your bay. Watch the plan change as you answer.</p>
-    <div class="sheet">
-      <svg viewBox="0 0 420 450" role="img" aria-label="Plan of your parking bays">
-        <defs>
-          <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#414042" stroke-width="1.2" opacity=".35"/></pattern>
-          <g id="carShape">
-            <rect x="-26" y="-50" width="52" height="100" rx="14"/>
-            <rect x="-20" y="-28" width="40" height="22" rx="5" fill="#e6e7e8" opacity=".9"/>
-            <rect x="-19" y="22" width="38" height="14" rx="4" fill="#e6e7e8" opacity=".75"/>
-            <rect x="-30" y="-36" width="5" height="16" rx="2" fill="#231f20"/><rect x="25" y="-36" width="5" height="16" rx="2" fill="#231f20"/>
-            <rect x="-30" y="22" width="5" height="16" rx="2" fill="#231f20"/><rect x="25" y="22" width="5" height="16" rx="2" fill="#231f20"/>
-          </g>
-        </defs>
-        <rect x="20" y="14" width="380" height="18" fill="url(#hatch)" stroke="#414042" stroke-width="2"/>
-        <rect x="16" y="14" width="22" height="22" fill="#414042"/>
-        <rect x="0" y="372" width="420" height="78" fill="#e9e6e1"/>
-        <path d="M0 411H420" stroke="#fff" stroke-width="2.5" stroke-dasharray="16 12"/>
-        <rect x="60" y="32" width="90" height="304" fill="#fdf2f8"/>
-        <g fill="#dcd8d2"><use href="#carShape" x="195" y="122"/><use href="#carShape" x="285" y="122"/><use href="#carShape" x="285" y="266"/><use href="#carShape" x="375" y="122"/><use href="#carShape" x="18" y="122"/></g>
-        <g fill="none" stroke="#c9c4bc" stroke-width="2"><path d="M240 32V336M330 32V336"/></g>
-        <g fill="none" stroke="#414042" stroke-width="2.5"><path d="M60 32V336M150 32V336"/></g>
-        <path d="M64 196H146" stroke="#a7a9ac" stroke-width="1.5" stroke-dasharray="3 4"/>
-        <g fill="none" stroke="#a7a9ac" stroke-width="2" stroke-dasharray="6 6"><rect x="74" y="208" width="62" height="118" id="s3"/></g>
-        <g font-family="Montserrat,sans-serif" font-weight="700" text-anchor="middle">
-          <text x="105" y="264" font-size="26" fill="#a7a9ac" id="p3">+</text>
-          <text x="105" y="286" font-size="8.5" fill="#808285" id="q3">EXTRA</text>
-          <text x="105" y="356" font-size="12" fill="#414042">YOUR BAY</text>
-          <text x="105" y="344" font-size="8.5" fill="#d4157f" id="t3" opacity="0">+ EXTRA CAR</text>
-        </g>
-        <rect id="glow" x="74" y="67" width="62" height="110" rx="17" fill="none" stroke="#27aae1" stroke-width="3" stroke-dasharray="9 5"/>
-        <use href="#carShape" x="105" y="122" fill="#414042"/>
-        <g class="car out" id="c3"><use href="#carShape" x="105" y="266" fill="#d4157f"/></g>
-        <g id="plaque"><rect x="94" y="13" width="56" height="20" fill="#fff" stroke="#1d1d1f" stroke-width="2"/><text x="122" y="27" font-size="9.5" font-family="Montserrat,sans-serif" font-weight="800" text-anchor="middle" fill="#1d1d1f" id="plq">RESERVED</text></g>
-        <text id="bat" x="105" y="136" font-size="12" font-family="Montserrat,sans-serif" font-weight="800" text-anchor="middle" fill="#fff" opacity="0">0%</text>
-        <g class="ev off" id="ev">
-          <rect x="66" y="36" width="20" height="30" rx="3" fill="#fff" stroke="#d4157f" stroke-width="2.5"/>
-          <path class="bolt" d="M78 40l-6 11h5l-3 10 8-13h-5z" fill="#d4157f"/>
-          <path class="cable" d="M76 66 C76 86, 96 74, 100 80" fill="none" stroke="#d4157f" stroke-width="3" stroke-linecap="round"/>
-          <text x="92" y="52" font-size="9" font-family="Montserrat,sans-serif" font-weight="700" fill="#d4157f" id="evt">EV POINT</text>
-        </g>
-      </svg>
-      <div class="stamp" id="stamp" aria-hidden="true"><div>REQUEST<br>READY<br><small style="font-size:9px;font-weight:700">GOLDFINGER KATARIA</small></div></div>
-      <div class="tb"><span><b id="tbName">Your name</b> · Flat <b id="tbFlat">—</b> · illustrative</span></div>
-      <div class="nayo" id="nayo"><img id="nayoImg" src="img/nayo-hello.webp" alt="NAYO"></div>
-    </div>
-    <div class="say" id="say" aria-live="polite">Hi! Two quick questions about your parking.</div>
+  <section class="hero" id="intro">
+    <h1>Your parking, <em>your choice.</em></h1>
+    <p>We're offering two add-ons for your home's parking. Tell us what you'd like, and our team will share the cost with you before anything is final.</p>
+    <ul class="facts"><li>Takes under a minute</li><li>Both add-ons are chargeable</li><li>Subject to availability</li></ul>
   </section>
 
   <form id="f" novalidate>
-    <div class="road" aria-hidden="true">
-      <div class="lane"><svg class="rc" id="rc" viewBox="0 0 44 24"><rect x="2" y="3" width="40" height="18" rx="7" fill="#d4157f"/><rect x="25" y="6" width="10" height="12" rx="3" fill="#fdf2f8"/><rect x="7" y="7" width="7" height="10" rx="2" fill="#fdf2f8" opacity=".7"/></svg></div>
-      <div class="ends"><span>Gate</span><span id="prog">0 of 6 done</span><b>Your bay</b></div>
-    </div>
-    <fieldset>
-      <legend class="q"><i>1</i>Whose home is this?</legend>
-      <div style="display:grid;gap:12px">
+    <fieldset class="block">
+      <legend><span class="n">1</span>Your details</legend>
+      <div class="fields">
         <label class="f">Full name<input type="text" id="name" autocomplete="name" placeholder="As on your agreement"></label>
-        <div class="row">
+        <div class="two">
           <label class="f">Mobile<input type="tel" id="mob" autocomplete="tel" inputmode="numeric" placeholder="10-digit number"></label>
           <label class="f">Flat no.<input type="text" id="flat" placeholder="e.g. B-1203"></label>
         </div>
-        <label class="f">Project / building<input type="text" id="proj" placeholder="Your project / building name"></label>
+        <label class="f">Project / building<input type="text" id="proj" placeholder="Your project name"></label>
       </div>
     </fieldset>
 
-    <fieldset>
-      <legend class="q"><i>2</i>Would you like an extra car parking?</legend>
-      <p class="hint">The extra car parks behind yours in the same bay. This is chargeable; our team will share the cost. Subject to availability.</p>
-      <div class="opts two">
-        <label class="opt"><input type="radio" name="park" value="Yes, extra parking behind my car (chargeable)"><span><svg viewBox="0 0 30 30"><rect x="9" y="1" width="12" height="13" rx="3" fill="#414042"/><rect x="9" y="16" width="12" height="13" rx="3" fill="#d4157f"/></svg>Yes, I want it<small>Behind my car, chargeable</small></span></label>
-        <label class="opt"><input type="radio" name="park" value="No, one is enough"><span><svg viewBox="0 0 30 30"><rect x="9" y="4" width="12" height="22" rx="4" fill="#414042"/></svg>No, one is enough<small>Keep my bay as is</small></span></label>
+    <fieldset class="block">
+      <legend><span class="n">2</span>Extra car parking?</legend>
+      <p class="hint">The extra car parks right behind yours, in your own bay.</p>
+      <div class="cards c2">
+        <label class="opt"><input type="radio" name="park" value="Yes, extra parking behind my car (chargeable)"><span class="box">
+          <span class="tick"><svg viewBox="0 0 14 14"><path d="M3 7.5l2.5 2.5L11 4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <svg class="art" viewBox="0 0 84 84" aria-hidden="true"><rect x="22" y="4" width="40" height="76" rx="6" fill="#f7f6f9" stroke="#e1dfe6" stroke-width="1.5"/><rect x="29" y="8" width="26" height="32" rx="8" fill="#1d1d1f"/><rect x="33" y="14" width="18" height="8" rx="2.5" fill="#e9e7ee"/><rect x="29" y="44" width="26" height="32" rx="8" fill="#d4157f"/><rect x="33" y="50" width="18" height="8" rx="2.5" fill="#fbe1ef"/></svg>
+          <b>Yes, I'd like it</b><small>Two cars in my bay</small><span class="chg">Chargeable</span></span></label>
+        <label class="opt"><input type="radio" name="park" value="No, one is enough"><span class="box">
+          <span class="tick"><svg viewBox="0 0 14 14"><path d="M3 7.5l2.5 2.5L11 4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <svg class="art" viewBox="0 0 84 84" aria-hidden="true"><rect x="22" y="4" width="40" height="76" rx="6" fill="#f7f6f9" stroke="#e1dfe6" stroke-width="1.5"/><rect x="29" y="8" width="26" height="32" rx="8" fill="#1d1d1f"/><rect x="33" y="14" width="18" height="8" rx="2.5" fill="#e9e7ee"/></svg>
+          <b>One is enough</b><small>Keep my bay as it is</small></span></label>
       </div>
     </fieldset>
 
-    <fieldset>
-      <legend class="q"><i>3</i>An EV charging point at your bay?</legend>
-      <p class="hint">A dedicated point wired to your bay. This is chargeable; our team will share the cost.</p>
-      <div class="opts">
-        <label class="opt"><input type="radio" name="ev" value="Yes, install one"><span><svg viewBox="0 0 30 30"><path d="M17 2L6 17h8l-3 11 12-16h-8z" fill="#d4157f"/></svg>Yes, install<small>I accept it is chargeable</small></span></label>
-        <label class="opt"><input type="radio" name="ev" value="Maybe, share the cost first"><span><svg viewBox="0 0 30 30"><path d="M17 2L6 17h8l-3 11 12-16h-8z" fill="none" stroke="#d4157f" stroke-width="2" stroke-dasharray="3 2"/></svg>Share cost first<small>Then I'll decide</small></span></label>
-        <label class="opt"><input type="radio" name="ev" value="No, not needed"><span><svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="none" stroke="#808285" stroke-width="2.5"/><path d="M8 22L22 8" stroke="#808285" stroke-width="2.5"/></svg>Not needed<small>No EV plans</small></span></label>
+    <fieldset class="block">
+      <legend><span class="n">3</span>EV charging point?</legend>
+      <p class="hint">A dedicated charging point wired to your bay.</p>
+      <div class="cards c3">
+        <label class="opt"><input type="radio" name="ev" value="Yes, install one"><span class="box">
+          <span class="tick"><svg viewBox="0 0 14 14"><path d="M3 7.5l2.5 2.5L11 4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <svg class="art" viewBox="0 0 84 84" aria-hidden="true"><rect x="22" y="10" width="30" height="62" rx="8" fill="#1d1d1f"/><rect x="27" y="16" width="20" height="16" rx="3" fill="#2a9fd6"/><path d="M38 19l-6 9h5l-2 7 7-10h-5z" fill="#fff"/><path d="M52 50c12 0 12 16 22 16" fill="none" stroke="#2a9fd6" stroke-width="4" stroke-linecap="round"/><rect x="18" y="70" width="38" height="5" rx="2.5" fill="#e1dfe6"/></svg>
+          <b>Yes, install</b><small>I understand it is chargeable</small></span></label>
+        <label class="opt"><input type="radio" name="ev" value="Maybe, share the cost first"><span class="box">
+          <span class="tick"><svg viewBox="0 0 14 14"><path d="M3 7.5l2.5 2.5L11 4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <svg class="art" viewBox="0 0 84 84" aria-hidden="true"><path d="M14 30l26-22h30v30L44 64z" fill="#f2ecf8" stroke="#7b4bb0" stroke-width="2.5" stroke-linejoin="round"/><circle cx="58" cy="20" r="5" fill="#fff" stroke="#7b4bb0" stroke-width="2.5"/><path d="M34 30h14M34 35h14M40 30c6 0 6 9 0 9h-6l11 11" fill="none" stroke="#7b4bb0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <b>Share cost first</b><small>Then I'll decide</small></span></label>
+        <label class="opt"><input type="radio" name="ev" value="No, not needed"><span class="box">
+          <span class="tick"><svg viewBox="0 0 14 14"><path d="M3 7.5l2.5 2.5L11 4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <svg class="art" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="28" fill="#f7f6f9" stroke="#c9c7cf" stroke-width="3"/><path d="M36 30v10M48 30v10M32 40h20v6a10 10 0 01-20 0z" fill="none" stroke="#9a98a3" stroke-width="3" stroke-linecap="round"/><path d="M22 62l40-40" stroke="#c9c7cf" stroke-width="3" stroke-linecap="round"/></svg>
+          <b>Not needed</b><small>No EV plans for now</small></span></label>
       </div>
     </fieldset>
 
-    <label class="f">Anything else? <span style="font-weight:500;color:var(--sl)">(optional)</span><textarea id="note" placeholder="e.g. I drive an SUV, or I'd prefer a bay near the lift"></textarea></label>
+    <fieldset class="block">
+      <legend><span class="n">4</span>Anything else?</legend>
+      <p class="hint">Optional.</p>
+      <textarea id="note" aria-label="Note" placeholder="e.g. I'd prefer a bay near the lift"></textarea>
+    </fieldset>
 
-    <div style="display:grid;gap:12px">
-      <div class="ticket" id="ticket" aria-live="polite">
-        <h3>Goldfinger Kataria · Parking request</h3>
-        <div class="no">Ticket <em id="tkNo">GK-0000</em></div>
-        <dl><dt>Name</dt><dd id="tkName"></dd><dt>Home</dt><dd id="tkHome"></dd><dt>Extra parking</dt><dd id="tkPark"></dd><dt>EV point</dt><dd id="tkEv"></dd></dl>
-        <svg id="tkBar" viewBox="0 0 300 44" preserveAspectRatio="none"></svg>
-      </div>
-      <p class="err" id="err" role="alert"></p>
-      <button type="button" class="send" id="submit" aria-disabled="true">Submit my request</button>
-      <p class="ok" id="ok" role="status" hidden></p>
-      <div class="alt"><span>Questions? Email <a href="mailto:customer.support@goldfinger.co.in">customer.support@goldfinger.co.in</a></span><button type="button" id="copy">Copy my answers</button><span id="copied" aria-live="polite"></span></div>
-    </div>
+    <p class="err" id="err" role="alert"></p>
+    <button type="submit" class="send" id="submit">Submit my choice</button>
+    <p class="help">Questions? Write to <a href="mailto:customer.support@goldfinger.co.in">customer.support@goldfinger.co.in</a></p>
   </form>
+
+  <section class="thanks" id="thanks" aria-live="polite">
+    <img class="nayo" src="img/nayo-cheer.webp" alt="">
+    <h2 id="tTitle">Thank you!</h2>
+    <p>We've received your choice. Our team will get in touch with the cost before anything is final. To change anything, write to customer.support@goldfinger.co.in.</p>
+    <div class="slip">
+      <div class="hd">Your request</div>
+      <dl>
+        <dt>Name</dt><dd id="sName"></dd>
+        <dt>Home</dt><dd id="sHome"></dd>
+        <dt>Extra parking</dt><dd id="sPark"></dd>
+        <dt>EV point</dt><dd id="sEv"></dd>
+      </dl>
+    </div>
+  </section>
 </main>
 
-<footer><span>Goldfinger Kataria Urban Developments</span><span>Questions? <a href="mailto:customer.support@goldfinger.co.in">customer.support@goldfinger.co.in</a></span></footer>
+<footer>Goldfinger Kataria Urban Developments · <a href="mailto:customer.support@goldfinger.co.in">customer.support@goldfinger.co.in</a></footer>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const nayo=$('nayo'),img=$('nayoImg'),say=$('say');
-let pose='hello';
-function setNayo(p,line){
-  say.textContent=line;
-  if(p!==pose){pose=p;img.src='img/nayo-'+p+'.webp';nayo.classList.remove('pop');void nayo.offsetWidth;nayo.classList.add('pop')}
-}
-let pct=0,tmr=null;
-function charge(on){
-  const b=$('bat');b.setAttribute('opacity',on?1:0);
-  if(!on){clearInterval(tmr);tmr=null;pct=0;b.textContent='0%';return}
-  if(tmr||pct>=100)return;
-  tmr=setInterval(()=>{pct=Math.min(100,pct+4);b.textContent=pct+'%';if(pct>=100){clearInterval(tmr);tmr=null;$('evt').textContent='CHARGED'}},60);
-}
-function val(n){const r=document.querySelector('input[name='+n+']:checked');return r?r.value:''}
-function data(){return{name:$('name').value.trim(),mob:$('mob').value.replace(/\D/g,'').slice(-10),flat:$('flat').value.trim(),proj:$('proj').value.trim(),park:val('park'),ev:val('ev'),note:$('note').value.trim()}}
-function missing(d){
-  const m=[];
-  if(!d.name)m.push('name');if(d.mob.length!==10)m.push('mob');if(!d.flat)m.push('flat');if(!d.proj)m.push('proj');
-  if(!d.park)m.push('park');if(!d.ev)m.push('ev');return m
-}
-function message(d){
-  return['*Goldfinger Kataria Urban Developments — Parking & EV request*','','Name: '+d.name,'Mobile: '+d.mob,'Project: '+d.proj,'Flat: '+d.flat,'','Extra car parking: '+d.park,'EV charging point: '+d.ev].concat(d.note?['','Note: '+d.note]:[]).join('\n')
-}
-function render(){
-  const d=data(),m=missing(d);
-  $('tbName').textContent=d.name||'Your name';$('tbFlat').textContent=d.flat||'—';
-  const dep=d.park.startsWith('Yes'),n=dep;
-  const c3=$('c3'),was=!c3.classList.contains('out');c3.classList.toggle('out',!dep);
-  if(dep&&!was){c3.classList.remove('in');void c3.getBoundingClientRect();c3.classList.add('in')}if(!dep)c3.classList.remove('in');
-  for(const k of['p3','q3','s3'])$(k).style.opacity=dep?0:1;
-  $('t3').setAttribute('opacity',dep?1:0);
-  const ev=$('ev');ev.classList.toggle('off',!d.ev||d.ev.startsWith('No'));ev.classList.toggle('on',d.ev.startsWith('Yes'));
-  if(!(d.ev.startsWith('Yes')&&pct>=100))$('evt').textContent=d.ev.startsWith('Maybe')?'EV POINT?':'EV POINT';
-  const ready=!m.length,done=6-m.length;
-  $('rc').style.left='calc(22px + (100% - 44px) * '+(done/6)+')';$('prog').textContent=done+' of 6 done';
-  $('glow').classList.toggle('on',d.ev.startsWith('Yes'));
-  const pl=(d.flat||'RESERVED').toUpperCase().slice(0,9);if($('plq').textContent!==pl){$('plq').textContent=pl;$('plaque').classList.remove('flip');void $('plaque').getBoundingClientRect();$('plaque').classList.add('flip')}
-  charge(d.ev.startsWith('Yes'));
-  const tk=$('ticket'),had=tk.classList.contains('on');tk.classList.toggle('on',ready);if(!ready)tk.classList.remove('sent');
-  if(ready){
-    $('tkNo').textContent='GK-'+(d.flat.replace(/[^0-9A-Za-z]/g,'').toUpperCase().slice(-5)||'0000');
-    $('tkName').textContent=d.name;$('tkHome').textContent=d.flat+', '+d.proj;
-    $('tkPark').textContent=dep?'Yes, behind my car (chargeable)':'No';$('tkEv').textContent=d.ev.startsWith('Yes')?'Yes, install (chargeable)':d.ev.startsWith('Maybe')?'Share cost first':'Not needed';
-    if(!had){let x=0,r='';const code=(d.mob+d.flat).split('').map(c=>c.charCodeAt(0));while(x<296){for(const c of code){const w=1+c%3;if(x+w>296)break;r+='<rect x="'+x+'" y="0" width="'+w+'" height="44" fill="#1d1d1f"/>';x+=w+1+(c>>2)%3}}$('tkBar').innerHTML=r}
-  }
-  $('stamp').classList.toggle('on',ready);
-  $('submit').setAttribute('aria-disabled',String(!ready));if(JSON.stringify(d)!==sentKey&&sentKey){sentKey='';$('submit').textContent='Submit my request';$('ok').hidden=true}
-  if(ready)setNayo('cheer','All set'+(d.name?', '+d.name.split(' ')[0]:'')+'! Tap submit below.');
-  else if(d.ev&&d.ev.startsWith('Yes'))setNayo('present','Charger wired up. Your car is charging.');
-  else if(n)setNayo('present','Extra car parked behind yours.');
-  else if(d.park||d.ev)setNayo('present','Noted. Just a couple more details.');
-  else setNayo('hello','Hi! Two quick questions about your parking.');
-  if(ready)$('err').textContent='';
-  for(const id of['name','mob','flat','proj'])if(!m.includes(id))$(id).classList.remove('bad');
-}
-$('f').addEventListener('input',render);
-$('f').addEventListener('change',render);
-$('f').addEventListener('submit',e=>e.preventDefault());
-const labels={name:'your name',mob:'a 10-digit mobile',flat:'flat number',proj:'project',park:'an answer on extra parking',ev:'an answer on EV charging'};
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLSdBU2ddl9_p-l5cplxKzBZ_1W9DDIsuPxRMJ-TsVOXICccQIw/formResponse';
-const E={name:'entry.1137605441',mob:'entry.1822525734',proj:'entry.1848016151',flat:'entry.540642010',park:'entry.290075899',ev:'entry.1542298953',note:''};
-let sentKey='';
-$('submit').addEventListener('click',async()=>{
-  const d=data(),m=missing(d);
-  if(m.length){showMissing(m);return}
-  const key=JSON.stringify(d);if(key===sentKey){$('ok').textContent='Already received. Thank you!';return}
-  const b=$('submit');b.setAttribute('aria-busy','true');b.textContent='Sending…';
-  const f=new URLSearchParams();
-  f.append(E.name,d.name);f.append(E.mob,d.mob);f.append(E.proj,d.proj);f.append(E.flat,d.flat);f.append(E.park,d.park);
-  f.append(E.ev,d.ev+(d.note&&!E.note?' | Note: '+d.note:''));if(E.note&&d.note)f.append(E.note,d.note);
+const E={name:'entry.1137605441',mob:'entry.1822525734',proj:'entry.1848016151',flat:'entry.540642010',park:'entry.290075899',ev:'entry.1542298953'};
+const v=n=>{const r=document.querySelector('input[name='+n+']:checked');return r?r.value:''};
+const data=()=>({name:$('name').value.trim(),mob:$('mob').value.replace(/\D/g,'').slice(-10),flat:$('flat').value.trim(),proj:$('proj').value.trim(),park:v('park'),ev:v('ev'),note:$('note').value.trim()});
+const labels={name:'your name',mob:'a 10-digit mobile',flat:'flat number',proj:'project',park:'an answer on extra parking',ev:'an answer on the EV point'};
+let sending=false;
+for(const id of['name','mob','flat','proj'])$(id).addEventListener('input',()=>$(id).classList.remove('bad'));
+document.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',()=>{$('err').textContent=''}));
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();if(sending)return;
+  const d=data(),m=[];
+  if(!d.name)m.push('name');if(d.mob.length!==10)m.push('mob');if(!d.flat)m.push('flat');if(!d.proj)m.push('proj');if(!d.park)m.push('park');if(!d.ev)m.push('ev');
+  for(const id of['name','mob','flat','proj'])$(id).classList.toggle('bad',m.includes(id));
+  if(m.length){$('err').textContent='Please add '+m.map(k=>labels[k]).join(', ')+'.';const f=m[0];(['park','ev'].includes(f)?document.querySelector('input[name='+f+']'):$(f)).focus();return}
+  sending=true;const b=$('submit');b.setAttribute('aria-busy','true');b.textContent='Sending…';
+  const body=new URLSearchParams();
+  body.append(E.name,d.name);body.append(E.mob,d.mob);body.append(E.proj,d.proj);body.append(E.flat,d.flat);body.append(E.park,d.park);body.append(E.ev,d.ev+(d.note?' | Note: '+d.note:''));
   try{
-    await fetch(FORM,{method:'POST',mode:'no-cors',body:f});
-    sentKey=key;const t=$('ticket');t.classList.remove('sent');void t.offsetWidth;t.classList.add('sent');
-    b.textContent='Request submitted';$('ok').hidden=false;$('ok').textContent='Thank you'+(d.name?', '+d.name.split(' ')[0]:'')+'. Our team will contact you with the cost.';
-    setNayo('cheer','Received! We\'ll be in touch.');
+    await fetch(FORM,{method:'POST',mode:'no-cors',body});
+    $('tTitle').textContent='Thank you, '+d.name.split(' ')[0]+'!';
+    $('sName').textContent=d.name;$('sHome').textContent=d.flat+', '+d.proj;
+    $('sPark').textContent=d.park.startsWith('Yes')?'Yes, behind my car':'No';
+    $('sEv').textContent=d.ev.startsWith('Yes')?'Yes, install':d.ev.startsWith('Maybe')?'Share cost first':'Not needed';
+    $('f').hidden=true;$('intro').hidden=true;$('thanks').classList.add('on');window.scrollTo({top:0});
   }catch(_){
-    b.textContent='Submit my request';$('ok').hidden=false;$('ok').textContent='Could not submit right now. Please copy your answers and email them to customer.support@goldfinger.co.in.';
+    $('err').textContent='Could not submit right now. Please check your connection and try again, or email customer.support@goldfinger.co.in.';
   }
-  b.removeAttribute('aria-busy');
+  sending=false;b.removeAttribute('aria-busy');b.textContent='Submit my choice';
 });
-function showMissing(m){
-  {
-    for(const id of['name','mob','flat','proj'])$(id).classList.toggle('bad',m.includes(id));
-    $('err').textContent='Please add '+m.map(k=>labels[k]).join(', ')+'.';
-    const first=['name','mob','flat','proj'].find(k=>m.includes(k));
-    if(first)$(first).focus();else document.querySelector('input[name='+m[0]+']').focus();
-  }
-}
-$('copy').addEventListener('click',async()=>{
-  const d=data();
-  try{await navigator.clipboard.writeText(message(d));$('copied').textContent='Copied.'}
-  catch(_){$('copied').textContent='Copy is blocked here. Please email us at customer.support@goldfinger.co.in.'}
-});
-render();
 }
 </script>
 </body>
