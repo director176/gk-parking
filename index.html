@@ -252,7 +252,7 @@ $('f').addEventListener('submit',async e=>{
     await fetch(FORM,{method:'POST',mode:'no-cors',body});
     $('tTitle').textContent='Thank you, '+d.name.split(' ')[0]+'!';
     $('sName').textContent=d.name;$('sHome').textContent=d.wing.replace(' wing',' Wing')+' '+d.flat+', '+d.proj;
-    $('sPark').textContent=d.park.startsWith('Yes')?'Yes, behind my car':'No';
+    $('sPark').textContent=d.park.startsWith('Yes')?'Yes, one more car parking':'No';
     $('sEv').textContent=d.ev.startsWith('Yes')?'Yes, install':'Not needed';
     $('tSigned').hidden=!needsConsent(d);
     $('f').hidden=true;$('intro').hidden=true;$('thanks').classList.add('on');window.scrollTo({top:0});
