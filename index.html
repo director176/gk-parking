@@ -223,7 +223,7 @@ $('clear').addEventListener('click',()=>{const r=pad.getBoundingClientRect();ctx
 $('agree').addEventListener('change',()=>$('agree').closest('.agree').classList.remove('bad'));
 function needsConsent(d){return d.park.startsWith('Yes')||d.ev.startsWith('Yes')}
 function termsFor(d){const t=[];const P=d.park.startsWith('Yes'),V=d.ev.startsWith('Yes');
-  if(P){t.push('The extra car parking is chargeable. It is a dependent space behind my allotted car parking, in the same bay.');t.push('Allotment is subject to availability and made in the order confirmations are received.')}
+  if(P){t.push('The extra car parking is chargeable.');t.push('Allotment is subject to availability and made in the order confirmations are received.')}
   if(V)t.push('The EV charging point is chargeable. Electricity it uses will be billed to my flat as per society and MSEDCL norms.');
   t.push('The cost will be shared with me before anything is final.');t.push('This consent records my choice. Final terms will be set out in the allotment letter.');return t}
 function refreshConsent(){const d=data(),need=needsConsent(d);$('cBody').hidden=!need;
