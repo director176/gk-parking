@@ -65,6 +65,18 @@ input:focus,textarea:focus{outline:none;border-color:var(--pu);background:#fff}
 .opt .art{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
 .opt input:checked+.box .art{transform:scale(1.06)}
 .chg{display:inline-block;margin-top:2px;font-size:11px;font-weight:700;color:var(--pu);background:#f2ecf8;border-radius:10px;padding:3px 9px}
+.terms{background:var(--soft);border-radius:14px;padding:14px 14px 10px;max-height:220px;overflow:auto;font-size:14px;color:#3a3840;margin-top:4px}
+.terms ol{margin:0;padding-left:20px;display:grid;gap:7px}
+.padh{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:var(--sub);margin:16px 0 6px}
+.clear{font:600 13px Montserrat,sans-serif;background:none;border:0;color:var(--pu);cursor:pointer;min-height:40px;padding:0 4px}
+.pad{position:relative;height:160px;border:1.5px dashed #cfcbd6;border-radius:14px;background:#fff;touch-action:none}
+.pad.bad{border-color:var(--err);background:#fdf3f2}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.pad .ph{position:absolute;inset:0;display:grid;place-items:center;color:#b3b0bb;font-size:14px;pointer-events:none}
+.pad .sline{position:absolute;left:18px;right:18px;bottom:32px;border-top:1px solid #e1dfe6;pointer-events:none}
+.agree{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;color:#3a3840;cursor:pointer}
+.agree input{width:22px;height:22px;margin:0;accent-color:#8e52b0;flex:none}
+.agree.bad{color:var(--err)}
 .err{color:var(--err);font-size:14px;font-weight:600;margin:0;min-height:1px}
 .send{width:100%;font:700 17px Montserrat,sans-serif;color:#fff;border:0;border-radius:16px;min-height:58px;background:var(--grad);cursor:pointer;box-shadow:0 18px 30px -18px #8e52b0;transition:transform .15s,opacity .2s}
 .send:active{transform:scale(.99)}
@@ -156,6 +168,17 @@ footer a{color:inherit}
       <textarea id="note" aria-label="Note" placeholder="e.g. I'd prefer a bay near the lift"></textarea>
     </fieldset>
 
+    <fieldset class="block" id="consent">
+      <legend><span class="n">5</span>Confirm &amp; sign</legend>
+      <p class="hint" id="cHint">Choose your options above. If you pick an add-on, you'll confirm the terms here.</p>
+      <div id="cBody" hidden>
+        <div class="terms" tabindex="0" aria-label="Terms"><ol id="terms"></ol></div>
+        <div class="padh"><span>Sign here</span><button type="button" class="clear" id="clear">Clear</button></div>
+        <div class="pad" id="pad"><div class="sline"></div><div class="ph" id="ph">Sign with your finger</div><canvas id="cv" aria-label="Signature pad"></canvas></div>
+        <label class="agree"><input type="checkbox" id="agree"><span id="agreeTxt">I have read and agree to the terms above.</span></label>
+      </div>
+    </fieldset>
+
     <p class="err" id="err" role="alert"></p>
     <button type="submit" class="send" id="submit">Submit my choice</button>
     <p class="help">Questions? Write to <a href="mailto:customer.support@goldfinger.co.in">customer.support@goldfinger.co.in</a></p>
@@ -164,7 +187,7 @@ footer a{color:inherit}
   <section class="thanks" id="thanks" aria-live="polite">
     <img class="nayo" src="img/nayo-cheer.webp" alt="">
     <h2 id="tTitle">Thank you!</h2>
-    <p>We've received your choice. Our team will get in touch with the cost before anything is final. To change anything, write to customer.support@goldfinger.co.in.</p>
+    <p>We've received your choice<span id="tSigned"> and your signed consent. A copy will reach your inbox shortly</span>. Our team will get in touch with the cost before anything is final. To change anything, write to customer.support@goldfinger.co.in.</p>
     <div class="slip">
       <div class="hd">Your request</div>
       <dl>
@@ -183,29 +206,55 @@ footer a{color:inherit}
 {
 const $=id=>document.getElementById(id);
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLSdBU2ddl9_p-l5cplxKzBZ_1W9DDIsuPxRMJ-TsVOXICccQIw/formResponse';
-const E={name:'entry.1137605441',mob:'entry.1822525734',email:'entry.1155816983',proj:'entry.1848016151',wing:'entry.415178017',flat:'entry.540642010',park:'entry.290075899',ev:'entry.1542298953',note:'entry.2068185998'};
+const E={name:'entry.1137605441',mob:'entry.1822525734',email:'entry.1155816983',proj:'entry.1848016151',wing:'entry.415178017',flat:'entry.540642010',park:'entry.290075899',ev:'entry.1542298953',note:'entry.2068185998',sig:'entry.1311342860'};
 const v=n=>{const r=document.querySelector('input[name='+n+']:checked');return r?r.value:''};
 const data=()=>({name:$('name').value.trim(),mob:$('mob').value.replace(/\D/g,'').slice(-10),email:$('email').value.trim(),wing:v('wing'),flat:$('flat').value.trim(),proj:'Tamara Uprise',park:v('park'),ev:v('ev'),note:$('note').value.trim()});
-const labels={name:'your name',mob:'a 10-digit mobile',email:'a valid email',wing:'your wing',flat:'flat number',proj:'project',park:'an answer on extra parking',ev:'an answer on the EV point'};
+const labels={sig:'your signature',agree:'your agreement to the terms',name:'your name',mob:'a 10-digit mobile',email:'a valid email',wing:'your wing',flat:'flat number',proj:'project',park:'an answer on extra parking',ev:'an answer on the EV point'};
 let sending=false;
+const SIGLIMIT=40000;
+const cv=$('cv'),ctx=cv.getContext('2d'),pad=$('pad');let drawing=false,signed=false,last=null;
+function sizePad(){const r=pad.getBoundingClientRect();if(!r.width)return;const d=window.devicePixelRatio||1,img=signed?cv.toDataURL():null;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#1d1d1f';ctx.lineWidth=2.6;if(img){const i=new Image();i.onload=()=>ctx.drawImage(i,0,0,r.width,r.height);i.src=img}}
+new ResizeObserver(sizePad).observe(pad);
+const pt=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+cv.addEventListener('pointerdown',e=>{drawing=true;last=pt(e);cv.setPointerCapture(e.pointerId);$('ph').hidden=true;ctx.beginPath();ctx.arc(last.x,last.y,1.2,0,7);ctx.fill()});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;const q=pt(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(q.x,q.y);ctx.stroke();last=q;signed=true;pad.classList.remove('bad')});
+const endDraw=()=>{drawing=false};cv.addEventListener('pointerup',endDraw);cv.addEventListener('pointercancel',endDraw);
+$('clear').addEventListener('click',()=>{const r=pad.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);signed=false;$('ph').hidden=false});
+$('agree').addEventListener('change',()=>$('agree').closest('.agree').classList.remove('bad'));
+function needsConsent(d){return d.park.startsWith('Yes')||d.ev.startsWith('Yes')}
+function termsFor(d){const t=[];const P=d.park.startsWith('Yes'),V=d.ev.startsWith('Yes');
+  if(P){t.push('The extra car parking is chargeable. It is a dependent space behind my allotted car parking, in the same bay.');t.push('Allotment is subject to availability and made in the order confirmations are received.')}
+  if(V)t.push('The EV charging point is chargeable. Electricity it uses will be billed to my flat as per society and MSEDCL norms.');
+  t.push('The cost will be shared with me before anything is final.');t.push('This consent records my choice. Final terms will be set out in the allotment letter.');return t}
+function refreshConsent(){const d=data(),need=needsConsent(d);$('cBody').hidden=!need;
+  $('cHint').textContent=!d.park||!d.ev?'Choose your options above. If you pick an add-on, you\'ll confirm the terms here.':need?'Please read the terms for your choice and sign below.':'No add-ons chosen, so nothing to sign. You can submit below.';
+  const ol=$('terms');ol.replaceChildren(...termsFor(d).map(x=>{const li=document.createElement('li');li.textContent=x;return li}));
+  $('agreeTxt').textContent='I'+(d.name?', '+d.name+',':'')+' have read and agree to the terms above'+(d.wing&&d.flat?' for '+d.wing.replace(' wing',' Wing')+' '+d.flat+', Tamara Uprise':'')+'.';
+  if(need)requestAnimationFrame(sizePad)}
+['name','flat'].forEach(id=>$(id).addEventListener('input',refreshConsent));
+document.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',refreshConsent));
+function sigData(){const r=pad.getBoundingClientRect(),w=420,h=Math.round(w*r.height/r.width),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(cv,0,0,w,h);let u=c.toDataURL('image/png');if(u.length>SIGLIMIT){c.width=280;c.height=Math.round(280*h/w);const y=c.getContext('2d');y.fillStyle='#fff';y.fillRect(0,0,c.width,c.height);y.drawImage(cv,0,0,c.width,c.height);u=c.toDataURL('image/png')}return u}
+refreshConsent();
+
 for(const id of['name','mob','email','flat'])$(id).addEventListener('input',()=>$(id).classList.remove('bad'));
 document.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',()=>{$('err').textContent='';if(r.name==='wing')document.querySelector('.wings').classList.remove('bad')}));
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();if(sending)return;
   const d=data(),m=[];
-  if(!d.name)m.push('name');if(d.mob.length!==10)m.push('mob');if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email))m.push('email');if(!d.wing)m.push('wing');if(!d.flat)m.push('flat');if(!d.park)m.push('park');if(!d.ev)m.push('ev');
+  if(!d.name)m.push('name');if(d.mob.length!==10)m.push('mob');if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email))m.push('email');if(!d.wing)m.push('wing');if(!d.flat)m.push('flat');if(!d.park)m.push('park');if(!d.ev)m.push('ev');if(d.park&&d.ev&&needsConsent(d)){if(!signed)m.push('sig');if(!$('agree').checked)m.push('agree')}
   for(const id of['name','mob','email','flat'])$(id).classList.toggle('bad',m.includes(id));
-  document.querySelector('.wings').classList.toggle('bad',m.includes('wing'));
-  if(m.length){$('err').textContent='Please add '+m.map(k=>labels[k]).join(', ')+'.';const f=m[0];(['park','ev','wing'].includes(f)?document.querySelector('input[name='+f+']'):$(f)).focus();return}
+  document.querySelector('.wings').classList.toggle('bad',m.includes('wing'));pad.classList.toggle('bad',m.includes('sig'));$('agree').closest('.agree').classList.toggle('bad',m.includes('agree'));
+  if(m.length){$('err').textContent='Please add '+m.map(k=>labels[k]).join(', ')+'.';const f=m[0];{const t=f==='sig'?pad:f==='agree'?$('agree'):['park','ev','wing'].includes(f)?document.querySelector('input[name='+f+']'):$(f);t.scrollIntoView({block:'center',behavior:'smooth'});if(t.focus)t.focus({preventScroll:true})}return}
   sending=true;const b=$('submit');b.setAttribute('aria-busy','true');b.textContent='Sending…';
   const body=new URLSearchParams();
-  body.append(E.name,d.name);body.append(E.mob,d.mob);body.append(E.email,d.email);body.append(E.proj,d.proj);body.append(E.wing,d.wing);body.append(E.flat,d.flat);body.append(E.park,d.park);body.append(E.ev,d.ev);if(d.note)body.append(E.note,d.note);
+  body.append(E.name,d.name);body.append(E.mob,d.mob);body.append(E.email,d.email);body.append(E.proj,d.proj);body.append(E.wing,d.wing);body.append(E.flat,d.flat);body.append(E.park,d.park);body.append(E.ev,d.ev);if(d.note)body.append(E.note,d.note);if(E.sig&&needsConsent(d))body.append(E.sig,sigData());
   try{
     await fetch(FORM,{method:'POST',mode:'no-cors',body});
     $('tTitle').textContent='Thank you, '+d.name.split(' ')[0]+'!';
     $('sName').textContent=d.name;$('sHome').textContent=d.wing.replace(' wing',' Wing')+' '+d.flat+', '+d.proj;
     $('sPark').textContent=d.park.startsWith('Yes')?'Yes, behind my car':'No';
     $('sEv').textContent=d.ev.startsWith('Yes')?'Yes, install':'Not needed';
+    $('tSigned').hidden=!needsConsent(d);
     $('f').hidden=true;$('intro').hidden=true;$('thanks').classList.add('on');window.scrollTo({top:0});
   }catch(_){
     $('err').textContent='Could not submit right now. Please check your connection and try again, or email customer.support@goldfinger.co.in.';
