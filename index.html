@@ -31,11 +31,20 @@ fieldset.block{padding:clamp(18px,4.5vw,26px)}
 .hint{margin:4px 0 16px 44px;color:var(--sub);font-size:14px}
 .fields{display:grid;gap:14px;margin-top:16px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-label.f{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--sub)}
-input[type=text],input[type=tel],textarea{font:500 16px Montserrat,sans-serif;color:var(--ink);background:var(--soft);border:1.5px solid transparent;border-radius:12px;padding:13px 14px;min-height:50px;width:100%;transition:border-color .2s,background .2s}
+label.f,div.f{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--sub)}
+input[type=text],input[type=tel],input[type=email],textarea{font:500 16px Montserrat,sans-serif;color:var(--ink);background:var(--soft);border:1.5px solid transparent;border-radius:12px;padding:13px 14px;min-height:50px;width:100%;transition:border-color .2s,background .2s}
 textarea{min-height:86px;resize:vertical}
 input:focus,textarea:focus{outline:none;border-color:var(--pu);background:#fff}
 .bad{border-color:var(--err)!important;background:#fdf3f2!important}
+.wings{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wing{position:relative;display:block}
+.wing input{position:absolute;opacity:0;inset:0;margin:0}
+.wing span{display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;border-radius:12px;background:var(--soft);border:1.5px solid transparent;font-size:14px;font-weight:600;color:var(--sub);cursor:pointer;transition:all .2s}
+.wing b{font-size:22px;font-weight:800;color:var(--ink);line-height:1}
+.wing input:checked+span{background:#fff;border-color:transparent;box-shadow:0 0 0 2px var(--mg);color:var(--ink)}
+.wing input:checked+span b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wing input:focus-visible+span{outline:3px solid var(--bl);outline-offset:2px}
+.wings.bad span{background:#fdf3f2;border-color:var(--err)}
 .cards{display:grid;gap:12px}
 .cards.c2{grid-template-columns:1fr 1fr}
 .cards.c3{grid-template-columns:repeat(3,1fr)}
@@ -95,9 +104,18 @@ footer a{color:inherit}
         <label class="f">Full name<input type="text" id="name" autocomplete="name" placeholder="As on your agreement"></label>
         <div class="two">
           <label class="f">Mobile<input type="tel" id="mob" autocomplete="tel" inputmode="numeric" placeholder="10-digit number"></label>
-          <label class="f">Flat no.<input type="text" id="flat" placeholder="e.g. B-1203"></label>
+          <label class="f">Email<input type="email" id="email" autocomplete="email" inputmode="email" placeholder="you@example.com"></label>
         </div>
         <label class="f">Project / building<input type="text" id="proj" placeholder="Your project name"></label>
+        <div class="two">
+          <div class="f" id="wingf"><span>Wing</span>
+            <div class="wings" role="radiogroup" aria-label="Wing">
+              <label class="wing"><input type="radio" name="wing" value="D wing"><span><b>D</b>Wing</span></label>
+              <label class="wing"><input type="radio" name="wing" value="E wing"><span><b>E</b>Wing</span></label>
+            </div>
+          </div>
+          <label class="f">Flat no.<input type="text" id="flat" placeholder="e.g. 1203"></label>
+        </div>
       </div>
     </fieldset>
 
@@ -168,26 +186,27 @@ footer a{color:inherit}
 {
 const $=id=>document.getElementById(id);
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLSdBU2ddl9_p-l5cplxKzBZ_1W9DDIsuPxRMJ-TsVOXICccQIw/formResponse';
-const E={name:'entry.1137605441',mob:'entry.1822525734',proj:'entry.1848016151',flat:'entry.540642010',park:'entry.290075899',ev:'entry.1542298953'};
+const E={name:'entry.1137605441',mob:'entry.1822525734',email:'entry.1155816983',proj:'entry.1848016151',wing:'entry.415178017',flat:'entry.540642010',park:'entry.290075899',ev:'entry.1542298953',note:'entry.2068185998'};
 const v=n=>{const r=document.querySelector('input[name='+n+']:checked');return r?r.value:''};
-const data=()=>({name:$('name').value.trim(),mob:$('mob').value.replace(/\D/g,'').slice(-10),flat:$('flat').value.trim(),proj:$('proj').value.trim(),park:v('park'),ev:v('ev'),note:$('note').value.trim()});
-const labels={name:'your name',mob:'a 10-digit mobile',flat:'flat number',proj:'project',park:'an answer on extra parking',ev:'an answer on the EV point'};
+const data=()=>({name:$('name').value.trim(),mob:$('mob').value.replace(/\D/g,'').slice(-10),email:$('email').value.trim(),wing:v('wing'),flat:$('flat').value.trim(),proj:$('proj').value.trim(),park:v('park'),ev:v('ev'),note:$('note').value.trim()});
+const labels={name:'your name',mob:'a 10-digit mobile',email:'a valid email',wing:'your wing',flat:'flat number',proj:'project',park:'an answer on extra parking',ev:'an answer on the EV point'};
 let sending=false;
-for(const id of['name','mob','flat','proj'])$(id).addEventListener('input',()=>$(id).classList.remove('bad'));
-document.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',()=>{$('err').textContent=''}));
+for(const id of['name','mob','email','flat','proj'])$(id).addEventListener('input',()=>$(id).classList.remove('bad'));
+document.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',()=>{$('err').textContent='';if(r.name==='wing')document.querySelector('.wings').classList.remove('bad')}));
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();if(sending)return;
   const d=data(),m=[];
-  if(!d.name)m.push('name');if(d.mob.length!==10)m.push('mob');if(!d.flat)m.push('flat');if(!d.proj)m.push('proj');if(!d.park)m.push('park');if(!d.ev)m.push('ev');
-  for(const id of['name','mob','flat','proj'])$(id).classList.toggle('bad',m.includes(id));
-  if(m.length){$('err').textContent='Please add '+m.map(k=>labels[k]).join(', ')+'.';const f=m[0];(['park','ev'].includes(f)?document.querySelector('input[name='+f+']'):$(f)).focus();return}
+  if(!d.name)m.push('name');if(d.mob.length!==10)m.push('mob');if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email))m.push('email');if(!d.wing)m.push('wing');if(!d.flat)m.push('flat');if(!d.proj)m.push('proj');if(!d.park)m.push('park');if(!d.ev)m.push('ev');
+  for(const id of['name','mob','email','flat','proj'])$(id).classList.toggle('bad',m.includes(id));
+  document.querySelector('.wings').classList.toggle('bad',m.includes('wing'));
+  if(m.length){$('err').textContent='Please add '+m.map(k=>labels[k]).join(', ')+'.';const f=m[0];(['park','ev','wing'].includes(f)?document.querySelector('input[name='+f+']'):$(f)).focus();return}
   sending=true;const b=$('submit');b.setAttribute('aria-busy','true');b.textContent='Sending…';
   const body=new URLSearchParams();
-  body.append(E.name,d.name);body.append(E.mob,d.mob);body.append(E.proj,d.proj);body.append(E.flat,d.flat);body.append(E.park,d.park);body.append(E.ev,d.ev+(d.note?' | Note: '+d.note:''));
+  body.append(E.name,d.name);body.append(E.mob,d.mob);body.append(E.email,d.email);body.append(E.proj,d.proj);body.append(E.wing,d.wing);body.append(E.flat,d.flat);body.append(E.park,d.park);body.append(E.ev,d.ev);if(d.note)body.append(E.note,d.note);
   try{
     await fetch(FORM,{method:'POST',mode:'no-cors',body});
     $('tTitle').textContent='Thank you, '+d.name.split(' ')[0]+'!';
-    $('sName').textContent=d.name;$('sHome').textContent=d.flat+', '+d.proj;
+    $('sName').textContent=d.name;$('sHome').textContent=d.wing.replace(' wing',' Wing')+' '+d.flat+', '+d.proj;
     $('sPark').textContent=d.park.startsWith('Yes')?'Yes, behind my car':'No';
     $('sEv').textContent=d.ev.startsWith('Yes')?'Yes, install':d.ev.startsWith('Maybe')?'Share cost first':'Not needed';
     $('f').hidden=true;$('intro').hidden=true;$('thanks').classList.add('on');window.scrollTo({top:0});
