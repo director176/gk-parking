@@ -138,15 +138,11 @@ footer a{color:inherit}
     <fieldset class="block">
       <legend><span class="n">3</span>EV charging point?</legend>
       <p class="hint">A dedicated charging point wired to your bay.</p>
-      <div class="cards c3">
+      <div class="cards c2">
         <label class="opt"><input type="radio" name="ev" value="Yes, install one"><span class="box">
           <span class="tick"><svg viewBox="0 0 14 14"><path d="M3 7.5l2.5 2.5L11 4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <svg class="art" viewBox="0 0 84 84" aria-hidden="true"><rect x="22" y="10" width="30" height="62" rx="8" fill="#1d1d1f"/><rect x="27" y="16" width="20" height="16" rx="3" fill="#2a9fd6"/><path d="M38 19l-6 9h5l-2 7 7-10h-5z" fill="#fff"/><path d="M52 50c12 0 12 16 22 16" fill="none" stroke="#2a9fd6" stroke-width="4" stroke-linecap="round"/><rect x="18" y="70" width="38" height="5" rx="2.5" fill="#e1dfe6"/></svg>
           <b>Yes, install</b><small>I understand it is chargeable</small></span></label>
-        <label class="opt"><input type="radio" name="ev" value="Maybe, share the cost first"><span class="box">
-          <span class="tick"><svg viewBox="0 0 14 14"><path d="M3 7.5l2.5 2.5L11 4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <svg class="art" viewBox="0 0 84 84" aria-hidden="true"><path d="M14 30l26-22h30v30L44 64z" fill="#f2ecf8" stroke="#7b4bb0" stroke-width="2.5" stroke-linejoin="round"/><circle cx="58" cy="20" r="5" fill="#fff" stroke="#7b4bb0" stroke-width="2.5"/><path d="M34 30h14M34 35h14M40 30c6 0 6 9 0 9h-6l11 11" fill="none" stroke="#7b4bb0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <b>Share cost first</b><small>Then I'll decide</small></span></label>
         <label class="opt"><input type="radio" name="ev" value="No, not needed"><span class="box">
           <span class="tick"><svg viewBox="0 0 14 14"><path d="M3 7.5l2.5 2.5L11 4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <svg class="art" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="28" fill="#f7f6f9" stroke="#c9c7cf" stroke-width="3"/><path d="M36 30v10M48 30v10M32 40h20v6a10 10 0 01-20 0z" fill="none" stroke="#9a98a3" stroke-width="3" stroke-linecap="round"/><path d="M22 62l40-40" stroke="#c9c7cf" stroke-width="3" stroke-linecap="round"/></svg>
@@ -209,7 +205,7 @@ $('f').addEventListener('submit',async e=>{
     $('tTitle').textContent='Thank you, '+d.name.split(' ')[0]+'!';
     $('sName').textContent=d.name;$('sHome').textContent=d.wing.replace(' wing',' Wing')+' '+d.flat+', '+d.proj;
     $('sPark').textContent=d.park.startsWith('Yes')?'Yes, behind my car':'No';
-    $('sEv').textContent=d.ev.startsWith('Yes')?'Yes, install':d.ev.startsWith('Maybe')?'Share cost first':'Not needed';
+    $('sEv').textContent=d.ev.startsWith('Yes')?'Yes, install':'Not needed';
     $('f').hidden=true;$('intro').hidden=true;$('thanks').classList.add('on');window.scrollTo({top:0});
   }catch(_){
     $('err').textContent='Could not submit right now. Please check your connection and try again, or email customer.support@goldfinger.co.in.';
