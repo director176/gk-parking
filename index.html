@@ -67,6 +67,8 @@ input:focus,textarea:focus{outline:none;border-color:var(--pu);background:#fff}
 .chg{display:inline-block;margin-top:2px;font-size:11px;font-weight:700;color:var(--pu);background:#f2ecf8;border-radius:10px;padding:3px 9px}
 .terms{background:var(--soft);border-radius:14px;padding:14px 14px 10px;max-height:220px;overflow:auto;font-size:14px;color:#3a3840;margin-top:4px}
 .terms ol{margin:0;padding-left:20px;display:grid;gap:7px}
+.tver{margin:6px 2px 0;font-size:11px;color:var(--sub)}
+.privacy{margin:0;font-size:12px;line-height:1.5;color:var(--sub);text-align:center;max-width:60ch;justify-self:center}
 .padh{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:var(--sub);margin:16px 0 6px}
 .clear{font:600 13px Montserrat,sans-serif;background:none;border:0;color:var(--pu);cursor:pointer;min-height:40px;padding:0 4px}
 .pad{position:relative;height:160px;border:1.5px dashed #cfcbd6;border-radius:14px;background:#fff;touch-action:none}
@@ -107,7 +109,7 @@ footer a{color:inherit}
   <section class="hero" id="intro">
     <h1>Your parking, <em>your choice.</em></h1>
     <p class="proj">Tamara Uprise · Homeowners</p>
-    <p>We're offering two add-ons for your home's parking. Tell us what you'd like, and our team will share the cost with you before anything is final.</p>
+    <p>We're offering two add-ons for your home's parking. Tell us what you'd like, and our team will share the cost with you before anything is final. This form records your interest; it is not an allotment.</p>
     <ul class="facts"><li>Takes under a minute</li><li>Both add-ons are chargeable</li><li>Subject to availability</li></ul>
   </section>
 
@@ -173,6 +175,7 @@ footer a{color:inherit}
       <p class="hint" id="cHint">Choose your options above. If you pick an add-on, you'll confirm the terms here.</p>
       <div id="cBody" hidden>
         <div class="terms" tabindex="0" aria-label="Terms"><ol id="terms"></ol></div>
+        <p class="tver">Terms v1.0 · 3 Dec 2026</p>
         <div class="padh"><span>Sign here</span><button type="button" class="clear" id="clear">Clear</button></div>
         <div class="pad" id="pad"><div class="sline"></div><div class="ph" id="ph">Sign with your finger</div><canvas id="cv" aria-label="Signature pad"></canvas></div>
         <label class="agree"><input type="checkbox" id="agree"><span id="agreeTxt">I have read and agree to the terms above.</span></label>
@@ -182,6 +185,7 @@ footer a{color:inherit}
     <p class="err" id="err" role="alert"></p>
     <button type="submit" class="send" id="submit">Submit my choice</button>
     <p class="help">Questions? Write to <a href="mailto:customer.support@goldfinger.co.in">customer.support@goldfinger.co.in</a></p>
+    <p class="privacy"><b>Your privacy.</b> Your name, mobile, email and signature are used only by Goldfinger Kataria Urban Developments to process this request and contact you about it. Only our team can see them, and we keep them until your request is closed. To see, correct or delete your details, write to customer.support@goldfinger.co.in.</p>
   </form>
 
   <section class="thanks" id="thanks" aria-live="polite">
@@ -220,12 +224,12 @@ cv.addEventListener('pointerdown',e=>{drawing=true;last=pt(e);cv.setPointerCaptu
 cv.addEventListener('pointermove',e=>{if(!drawing)return;const q=pt(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(q.x,q.y);ctx.stroke();last=q;signed=true;pad.classList.remove('bad')});
 const endDraw=()=>{drawing=false};cv.addEventListener('pointerup',endDraw);cv.addEventListener('pointercancel',endDraw);
 $('clear').addEventListener('click',()=>{const r=pad.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);signed=false;$('ph').hidden=false});
-$('agree').addEventListener('change',()=>$('agree').closest('.agree').classList.remove('bad'));
+$('agree').addEventListener('change',()=>{$('agree').closest('.agree').classList.remove('bad');$('err').textContent=''});cv.addEventListener('pointerup',()=>{$('err').textContent=''});
 function needsConsent(d){return d.park.startsWith('Yes')||d.ev.startsWith('Yes')}
-function termsFor(d){const t=[];const P=d.park.startsWith('Yes'),V=d.ev.startsWith('Yes');
-  if(P){t.push('The extra car parking is chargeable.');t.push('Allotment is subject to availability and made in the order confirmations are received.')}
+function termsFor(d){const t=['This is an expression of interest only. It is not an allotment, booking or agreement for sale. Any extra parking or EV charging point will be allotted only through a written allotment letter and agreement for sale, with the approved parking plan annexed.'];const P=d.park.startsWith('Yes'),V=d.ev.startsWith('Yes');
+  if(P){t.push('The extra car parking is chargeable.');t.push('Allotment is subject to availability.')}
   if(V)t.push('The EV charging point is chargeable. Electricity it uses will be billed to my flat as per society and MSEDCL norms.');
-  t.push('The cost will be shared with me before anything is final.');t.push('This consent records my choice. Final terms will be set out in the allotment letter.');return t}
+  t.push('The cost will be shared with me before anything is final.');return t}
 function refreshConsent(){const d=data(),need=needsConsent(d);$('cBody').hidden=!need;
   $('cHint').textContent=!d.park||!d.ev?'Choose your options above. If you pick an add-on, you\'ll confirm the terms here.':need?'Please read the terms for your choice and sign below.':'No add-ons chosen, so nothing to sign. You can submit below.';
   const ol=$('terms');ol.replaceChildren(...termsFor(d).map(x=>{const li=document.createElement('li');li.textContent=x;return li}));
