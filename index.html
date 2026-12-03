@@ -18,6 +18,7 @@ body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 Montserrat,system-
 .hero h1{margin:0 0 12px;font-size:clamp(30px,7vw,42px);line-height:1.08;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
 .hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{margin:0;color:var(--sub);font-size:17px}
+.hero p.proj{display:inline-block;margin:0 0 14px;font-size:13px;font-weight:700;color:var(--ink);padding:7px 14px;border-radius:20px;background:var(--soft);border:1px solid var(--line)}
 .facts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
 .facts li{font-size:13px;font-weight:600;padding:7px 12px;border-radius:20px;background:var(--soft);color:var(--ink)}
 form{display:grid;gap:22px;margin-top:30px}
@@ -93,6 +94,7 @@ footer a{color:inherit}
 <main class="wrap">
   <section class="hero" id="intro">
     <h1>Your parking, <em>your choice.</em></h1>
+    <p class="proj">Tamara Uprise · Homeowners</p>
     <p>We're offering two add-ons for your home's parking. Tell us what you'd like, and our team will share the cost with you before anything is final.</p>
     <ul class="facts"><li>Takes under a minute</li><li>Both add-ons are chargeable</li><li>Subject to availability</li></ul>
   </section>
@@ -106,7 +108,6 @@ footer a{color:inherit}
           <label class="f">Mobile<input type="tel" id="mob" autocomplete="tel" inputmode="numeric" placeholder="10-digit number"></label>
           <label class="f">Email<input type="email" id="email" autocomplete="email" inputmode="email" placeholder="you@example.com"></label>
         </div>
-        <label class="f">Project / building<input type="text" id="proj" placeholder="Your project name"></label>
         <div class="two">
           <div class="f" id="wingf"><span>Wing</span>
             <div class="wings" role="radiogroup" aria-label="Wing">
@@ -188,16 +189,16 @@ const $=id=>document.getElementById(id);
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLSdBU2ddl9_p-l5cplxKzBZ_1W9DDIsuPxRMJ-TsVOXICccQIw/formResponse';
 const E={name:'entry.1137605441',mob:'entry.1822525734',email:'entry.1155816983',proj:'entry.1848016151',wing:'entry.415178017',flat:'entry.540642010',park:'entry.290075899',ev:'entry.1542298953',note:'entry.2068185998'};
 const v=n=>{const r=document.querySelector('input[name='+n+']:checked');return r?r.value:''};
-const data=()=>({name:$('name').value.trim(),mob:$('mob').value.replace(/\D/g,'').slice(-10),email:$('email').value.trim(),wing:v('wing'),flat:$('flat').value.trim(),proj:$('proj').value.trim(),park:v('park'),ev:v('ev'),note:$('note').value.trim()});
+const data=()=>({name:$('name').value.trim(),mob:$('mob').value.replace(/\D/g,'').slice(-10),email:$('email').value.trim(),wing:v('wing'),flat:$('flat').value.trim(),proj:'Tamara Uprise',park:v('park'),ev:v('ev'),note:$('note').value.trim()});
 const labels={name:'your name',mob:'a 10-digit mobile',email:'a valid email',wing:'your wing',flat:'flat number',proj:'project',park:'an answer on extra parking',ev:'an answer on the EV point'};
 let sending=false;
-for(const id of['name','mob','email','flat','proj'])$(id).addEventListener('input',()=>$(id).classList.remove('bad'));
+for(const id of['name','mob','email','flat'])$(id).addEventListener('input',()=>$(id).classList.remove('bad'));
 document.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',()=>{$('err').textContent='';if(r.name==='wing')document.querySelector('.wings').classList.remove('bad')}));
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();if(sending)return;
   const d=data(),m=[];
-  if(!d.name)m.push('name');if(d.mob.length!==10)m.push('mob');if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email))m.push('email');if(!d.wing)m.push('wing');if(!d.flat)m.push('flat');if(!d.proj)m.push('proj');if(!d.park)m.push('park');if(!d.ev)m.push('ev');
-  for(const id of['name','mob','email','flat','proj'])$(id).classList.toggle('bad',m.includes(id));
+  if(!d.name)m.push('name');if(d.mob.length!==10)m.push('mob');if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email))m.push('email');if(!d.wing)m.push('wing');if(!d.flat)m.push('flat');if(!d.park)m.push('park');if(!d.ev)m.push('ev');
+  for(const id of['name','mob','email','flat'])$(id).classList.toggle('bad',m.includes(id));
   document.querySelector('.wings').classList.toggle('bad',m.includes('wing'));
   if(m.length){$('err').textContent='Please add '+m.map(k=>labels[k]).join(', ')+'.';const f=m[0];(['park','ev','wing'].includes(f)?document.querySelector('input[name='+f+']'):$(f)).focus();return}
   sending=true;const b=$('submit');b.setAttribute('aria-busy','true');b.textContent='Sending…';
