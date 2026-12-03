@@ -226,7 +226,7 @@ const endDraw=()=>{drawing=false};cv.addEventListener('pointerup',endDraw);cv.ad
 $('clear').addEventListener('click',()=>{const r=pad.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);signed=false;$('ph').hidden=false});
 $('agree').addEventListener('change',()=>{$('agree').closest('.agree').classList.remove('bad');$('err').textContent=''});cv.addEventListener('pointerup',()=>{$('err').textContent=''});
 function needsConsent(d){return d.park.startsWith('Yes')||d.ev.startsWith('Yes')}
-function termsFor(d){const t=['This is an expression of interest only. It is not an allotment, booking or agreement for sale. Any extra parking or EV charging point will be allotted only through a written allotment letter and agreement for sale, with the approved parking plan annexed.'];const P=d.park.startsWith('Yes'),V=d.ev.startsWith('Yes');
+function termsFor(d){const t=['This is an expression of interest only. It is not an allotment, booking or agreement for sale. Any extra parking or EV charging point will be allotted only through a written allotment letter.'];const P=d.park.startsWith('Yes'),V=d.ev.startsWith('Yes');
   if(P){t.push('The extra car parking is chargeable.');t.push('Allotment is subject to availability.')}
   if(V)t.push('The EV charging point is chargeable. Electricity it uses will be billed to my flat as per society and MSEDCL norms.');
   t.push('The cost will be shared with me before anything is final.');return t}
